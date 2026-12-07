@@ -9507,7 +9507,7 @@ const st2=document.createElement('style');st2.textContent=`.lb.ct{color:#8ff0e4;
 st2.textContent+='';document.head.appendChild(st2);
 const hlb=[];for(let i=0;i<(innerWidth<600?14:24);i++){const d=document.createElement('div');d.className='lb ct';document.body.appendChild(d);hlb.push(d)}
 // exclusion rects: panels + visible POI labels (labels never overlap text/panels)
-const __exRaw=()=>['tl','cmp','fab','bl','inf','pn','hint','abt','hud'].map(i=>$(i)).filter(Boolean).map(e=>{const cs=getComputedStyle(e),r=e.getBoundingClientRect();return r.width>0&&cs.display!=='none'&&+cs.opacity>.05?[r.left-3,r.top-3,r.width+6,r.height+6]:null}).filter(Boolean);
+const __exRaw=()=>['tl','cmp','fab','bl','inf','pn','hint','abt','hud','gpbar','sbar','rbic'].map(i=>$(i)).filter(Boolean).map(e=>{const cs=getComputedStyle(e),r=e.getBoundingClientRect();return r.width>0&&cs.display!=='none'&&+cs.opacity>.05?[r.left-3,r.top-3,r.width+6,r.height+6]:null}).filter(Boolean);
 let __exT=-1e9,__exV=[];window.__ex=()=>{const t=performance.now();if(t-__exT>200){__exV=__exRaw();__exT=t}return __exV.slice()};
 const ov=(x,y,w,h,r)=>x<r[0]+r[2]+2&&x+w>r[0]-2&&y<r[1]+r[3]+2&&y+h>r[1]-2;
 const hlabels=()=>{hlb.forEach(d=>d.style.display='none');if(!(vm==='cont'||vm==='hyb'))return;const dd=cam.position.distanceTo(ct.target),lim=dd*1.1+1500,c=[];
@@ -9983,10 +9983,17 @@ const vis=e=>e&&getComputedStyle(e).display!=='none';
 const put=(id,b)=>{const e=document.getElementById(id);if(e&&e.dataset.fb!==String(b)){e.dataset.fb=b;e.style.bottom=b+'px'}};
 const fit=()=>{const hid=getComputedStyle(bl).display==='none',top=hid?innerHeight-10:bl.getBoundingClientRect().top;
 let b=hid?100:Math.max(10,Math.round(innerHeight-top+6));
+const ab=document.getElementById('abt');
+if(vis(ab)){const mh=String(Math.round(innerHeight*.4));if(ab.dataset.mh!==mh){ab.dataset.mh=mh;ab.style.maxHeight=mh+'px';ab.style.overflowY='auto'}
+put('abt',hid?10:b);b=(hid?10:b)+Math.round(ab.offsetHeight)+6;if(hid)b=Math.max(b,100)}
 for(const id of ['gpbar','sbar']){const e=document.getElementById(id);if(vis(e)){put(id,b);b+=Math.round(e.offsetHeight)+6}}
-put('rbic',b);put('hint',b)};
+put('rbic',b);put('hint',b);
+const rc=document.getElementById('rbic');if(vis(rc))b+=Math.round(rc.offsetHeight)+6;
+const inf=document.getElementById('inf');if(vis(inf))put('inf',b)};
+const stackTop=()=>{let t=getComputedStyle(bl).display==='none'?innerHeight-10:bl.getBoundingClientRect().top;
+for(const id of ['abt','gpbar','sbar','rbic','inf']){const e=document.getElementById(id);if(vis(e)){const y=e.getBoundingClientRect().top;if(y>0&&y<t)t=y}}return t};
 const fitHud=()=>{const hud=document.getElementById('hud'),hb=hud&&hud.querySelector('.hb');if(!hb||hud.classList.contains('c'))return;
-const lim=getComputedStyle(bl).display==='none'?innerHeight-10:bl.getBoundingClientRect().top,hh=hud.querySelector('.hh'),
+const lim=stackTop(),hh=hud.querySelector('.hh'),
 a=Math.max(120,Math.floor(lim-8-hud.getBoundingClientRect().top-(hh?hh.offsetHeight:40)-4));
 if(hb.dataset.mh!==String(a)){hb.dataset.mh=a;hb.style.maxHeight=a+'px'}};
 const fitAll=()=>{fit();fitHud()};fitAll();setInterval(fitAll,300);addEventListener('resize',fitAll);
