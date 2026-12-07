@@ -1,4 +1,4 @@
-const CACHE='pawitra-v8';
+const CACHE='pawitra-v9';
 const LOCAL=['./index.html','./data-tex.js','./data-ix.js','./data-dem.js','./data-rbi.js','./manifest.webmanifest','./favicon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 const CDN=['build/three.min.js','examples/js/controls/OrbitControls.js','examples/js/lines/LineSegmentsGeometry.js','examples/js/lines/LineMaterial.js','examples/js/lines/LineSegments2.js'].map(p=>'https://cdn.jsdelivr.net/npm/three@0.128.0/'+p);
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(LOCAL);
