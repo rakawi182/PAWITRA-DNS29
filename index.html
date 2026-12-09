@@ -10118,9 +10118,9 @@ const small=innerWidth<700,AC=0x5fe6ff,mono='ui-monospace,Menlo,Consolas,monospa
 const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
 /* side walls follow the mesh edge vertices exactly */
 const wallTex=name=>tex(small?1024:2048,256,(g,w,h)=>{
- const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#123248');gr.addColorStop(1,'#030a12');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#245a7a');gr.addColorStop(1,'#0c2236');g.fillStyle=gr;g.fillRect(0,0,w,h);
  const Y=m=>h-(m-BASE)/(TOP-BASE)*h;g.font='600 '+(small?10:13)+'px '+mono;
- for(let m=Math.ceil(BASE/100)*100;m<=TOP;m+=100){const major=m%500===0;g.fillStyle=major?'rgba(95,230,255,.55)':'rgba(95,230,255,.14)';g.fillRect(0,Y(m),w,1);
+ for(let m=Math.ceil(BASE/100)*100;m<=TOP;m+=100){const major=m%500===0;g.fillStyle=major?'rgba(150,240,255,.85)':'rgba(95,230,255,.3)';g.fillRect(0,Y(m),w,1);
   if(major){g.fillStyle='#a9efff';for(const x of [.02,.5,.93])g.fillText(m+' m',w*x,Y(m)-3)}}
  g.fillStyle='rgba(95,230,255,.12)';for(let i=0;i<=24;i++)g.fillRect(Math.min(w-1,i*w/24),0,1,h);
  g.fillStyle='#e8f6fb';g.font='600 '+(small?12:17)+'px '+mono;g.textAlign='center';g.fillText(name,w*.27,h-10)});
@@ -10136,7 +10136,7 @@ for(const [name,f] of sides){const p=new Float32Array(NS*6),uv=new Float32Array(
  B.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:wallTex(name),side:THREE.DoubleSide})));line(rim)}
 const sq=(r,y)=>[[-r,y,-r],[r,y,-r],[r,y,r],[-r,y,r],[-r,y,-r]];
 const slab=(r,y0,t,col)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(2*r,t,2*r),new THREE.MeshBasicMaterial({color:col}));m.position.y=y0-t/2;B.add(m);line(sq(r,y0));line(sq(r,y0-t),new THREE.LineBasicMaterial({color:AC,transparent:true,opacity:.3}))};
-slab(H+260,BASE,170,0x0a1c2b);slab(H+750,BASE-250,110,0x06121d);
+slab(H+260,BASE,170,0x163a54);slab(H+750,BASE-250,110,0x0d2539);
 for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=a*H,z=b*H,r=H+1300,y=BASE-360;line([[x,BASE,z],[x,hAt(x*.9999,z*.9999),z]]);
  line([[a*(r-2200),y,b*r],[a*r,y,b*r],[a*r,y,b*(r-2200)]])}
 /* floor: grid, cardinal letters, WGS84 graticule ticks, scale bar */
@@ -10195,4 +10195,21 @@ const inf=$('inf');let was=false;new MutationObserver(()=>{const is=inf.style.di
 body .p,#sbar,#gpbar,#rbic,#hud{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #fab #gp.on{background:var(--frame),rgba(95,230,255,.2);background-repeat:no-repeat}
 </style>
+<style id="skin-fix2">
+/* active buttons keep a solid dark base, also over the daylight sky */
+#fab .fb.on,#fab #gp.on,#fab .fb:active{background:var(--frame),linear-gradient(rgba(95,230,255,.26),rgba(95,230,255,.26)),#06141f;background-repeat:no-repeat;color:#fff}
+#bl .at{font-size:8.5px;margin-top:2px}
+/* sun bar + GPS bar together: GPS details fold away (tap the GPS status to open) */
+body.duo #gpt{cursor:pointer;min-height:26px;line-height:26px}
+body.duo #gpt::after{content:" \25BE";color:var(--ac)}
+body.duo #gpbar.open #gpt::after{content:" \25B4"}
+body.duo #gpbar:not(.open) #gpi{display:none!important}
+body.duo #sbar,body.duo #gpbar{padding-top:5px;padding-bottom:5px;row-gap:4px}
+</style>
+<script id="duo">
+(()=>{const a=document.getElementById('sbar'),b=document.getElementById('gpbar');if(!a||!b)return;
+const f=()=>document.body.classList.toggle('duo',getComputedStyle(a).display!=='none'&&getComputedStyle(b).display!=='none');
+const m=new MutationObserver(f);for(const e of [a,b])m.observe(e,{attributes:true,attributeFilter:['style','class']});
+document.getElementById('gpt').addEventListener('click',()=>b.classList.toggle('open'));f()})();
+</script>
 </body></html>

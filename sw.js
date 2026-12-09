@@ -1,4 +1,4 @@
-const CACHE='pawitra-v12';
+const CACHE='pawitra-v13';
 // Data files carry the same ?v= as in index.html. Unchanged data is copied from the old cache, not downloaded again.
 const DATA=['./data-tex.js?v=31','./data-ix.js?v=31','./data-mikro.js?v=33','./data-dem.js?v=31','./data-rbi.js?v=32'];
 const LOCAL=['./index.html','./manifest.webmanifest','./favicon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
