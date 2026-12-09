@@ -64,7 +64,93 @@ select{width:100%;margin-top:6px;background:#0c1822;color:var(--fg);border:1px s
 .lb.dsa{font-weight:500;font-style:italic;font-size:9.5px;color:#c9d3dc}
 .lb{position:fixed;z-index:2;left:0;top:0;pointer-events:none;white-space:nowrap;font:600 10.5px/1 var(--sans);color:#fff;text-shadow:0 0 3px #000,0 1px 5px #000;display:none}
 @media(min-width:700px){#pn{left:auto;right:66px;width:340px;max-height:78vh}#fab{top:calc(74px + env(safe-area-inset-top,0px))}}
-</style></head><body>
+</style><style id="skin">
+:root{--fg:#e8f6fb;--mut:#86a9ba;--ac:#5fe6ff;--ac2:rgba(95,230,255,.16);--ln:rgba(95,230,255,.14);--gl:rgba(95,230,255,.55);--pn:rgba(5,14,23,.9);
+--tick:linear-gradient(var(--ac),var(--ac));
+--frame:var(--tick) left top/12px 1px,var(--tick) left top/1px 12px,var(--tick) right top/12px 1px,var(--tick) right top/1px 12px,var(--tick) left bottom/12px 1px,var(--tick) left bottom/1px 12px,var(--tick) right bottom/12px 1px,var(--tick) right bottom/1px 12px}
+html,body{background:radial-gradient(120% 55% at 50% 46%,#12324a 0%,#081625 48%,#02060b 100%)}
+body::after{background:radial-gradient(ellipse at 50% 52%,transparent 55%,rgba(0,0,0,.5))}
+body .p,#sbar,#gpbar,#rbic,#hud{border:1px solid var(--ln);border-radius:4px;background:var(--frame),linear-gradient(165deg,rgba(11,30,45,.93),rgba(3,10,18,.92));background-repeat:no-repeat;box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 0 22px rgba(95,230,255,.05);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#tl,#hud{width:min(272px,calc(100vw - 74px));max-width:none}
+#tl{height:54px;padding:9px 14px;overflow:hidden;white-space:nowrap}
+#tl .t{font-weight:600;font-size:14px;letter-spacing:.34em;line-height:1.3}
+#tl .s{font:10px/1.4 var(--mono);color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+#hud{top:calc(72px + env(safe-area-inset-top,0px))}
+#hud::before{background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+#hud .ht,#hud .htb button.on{color:var(--ac)}
+#hud .dot,#hud .htb button.on::after{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+#hud .hh{min-height:38px}
+#hud .htb{border-bottom-color:var(--ln)}
+#hud .htb button{color:var(--mut);min-height:32px}
+#hud .hm,#hud .hr button{border-color:var(--ln);border-radius:3px;background:rgba(95,230,255,.04)}
+#hud .hm button{border-radius:2px;color:var(--mut)}
+#hud .hm button.on,#hud .hr button.pb.on{background:var(--ac2);color:#fff;box-shadow:inset 0 0 0 1px var(--gl)}
+#hud .hr button{color:#b4deec}
+#hud .hg{gap:1px;background:var(--ln);border:1px solid var(--ln)}
+#hud .hg>div{background:#06121d;padding:5px 6px}
+#hud .hg span,#hud .hs{color:var(--mut)}
+#hud .hs{border-top-color:var(--ln)}
+#cmp{width:54px;height:54px;border-radius:50%!important;background:repeating-conic-gradient(rgba(95,230,255,.55) 0 1deg,transparent 1deg 15deg),#05101a!important;border-color:var(--gl)!important}
+#cmp::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#05101a;border:1px solid var(--ln)}
+#cmp i{top:8px}
+#fab{gap:6px;top:calc(72px + env(safe-area-inset-top,0px));right:12px}
+.fb{width:40px;height:40px;border-radius:4px;background:var(--frame),rgba(5,16,27,.92);background-repeat:no-repeat}
+.fb:active,.fb.on{background:var(--frame),rgba(95,230,255,.2);background-repeat:no-repeat;box-shadow:0 0 16px rgba(95,230,255,.3)}
+#bl{left:8px;right:8px;max-width:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:8px 12px;font-variant-numeric:tabular-nums}
+#sbar,#gpbar,#rbic,#inf,#hint,#abt{left:8px!important;right:auto;transform:none!important;width:calc(100vw - 66px)!important;max-width:420px!important}
+#sbar,#gpbar,#rbic{box-sizing:border-box}
+#hint{white-space:normal;text-align:center}
+#abt{line-height:1.55}
+#sbar button,#gpbar button{border-radius:3px;min-height:26px;border-color:var(--gl);color:var(--ac)}
+#inf h3{letter-spacing:.04em}
+#pn{border-radius:6px;max-height:58vh;max-height:58dvh;padding:0 10px 10px;scrollbar-width:thin;scrollbar-color:var(--gl) transparent}
+#pn .sh{margin:0 -10px 8px;padding:10px 12px;background:#071724;border-bottom:1px solid var(--gl)}
+#pn .sh b{color:var(--ac);letter-spacing:.3em}
+#pn details{border:1px solid var(--ln);border-radius:3px;background:rgba(95,230,255,.03);padding:0 11px;margin-bottom:6px}
+#pn details[open]{padding-bottom:11px;background:rgba(95,230,255,.05)}
+#pn summary{min-height:40px;gap:8px;letter-spacing:.03em}
+#pn details[open]>summary{border-bottom:1px solid var(--ln);color:var(--ac)}
+#pn .seg,#pn .chip,#pn select{border-radius:3px}
+#pn .seg button{border-radius:2px}
+#pn select{background:#06121d}
+#pn .chip{min-height:30px}
+.x,.xb{border-radius:3px}
+body.so #hud,body.so #inf,body.so #abt,body.so #hint,body.so #sbar,body.so #gpbar,body.so #rbic{display:none!important}
+@media(max-width:699px){body.so #fab,body.so #cmp,body.so #tl{display:none}}
+@media(min-width:700px){#pn{right:62px;width:360px;max-height:78vh;bottom:auto;top:calc(72px + env(safe-area-inset-top,0px))}body.so #bl{display:block}}
+@media(min-width:700px) and (max-width:1000px){#pn{max-height:calc(100dvh - 180px)}}
+@media(max-height:560px){#fab{display:grid;grid-template-columns:40px 40px}#cmp{right:34px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="skin-fix">
+/* GPS bar: status and close on row 1, three equal buttons on row 2 */
+#gpbar::after{content:"";order:0;flex-basis:100%;height:0;margin-top:-5px}
+#gpbar #gpc,#gpbar #gpo,#gpbar #gpr{order:1;flex:1 1 0;min-width:0;white-space:nowrap}
+#gpbar #gpx{min-width:30px}
+#gpbar #gpi,#gpbar #gph{order:2}
+/* header: show area and coordinates in full */
+#tl .s{font-size:0}#tl .s #ctr{font-size:10px}
+/* no live blur over the WebGL canvas (GPU cost on phones) */
+body .p,#sbar,#gpbar,#rbic,#hud{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#fab #gp.on{background:var(--frame),rgba(95,230,255,.2);background-repeat:no-repeat}
+</style>
+<style id="skin-fix2">
+/* active buttons keep a solid dark base, also over the daylight sky */
+#fab .fb.on,#fab #gp.on,#fab .fb:active{background:var(--frame),linear-gradient(rgba(95,230,255,.26),rgba(95,230,255,.26)),#06141f;background-repeat:no-repeat;color:#fff}
+#bl .at{font-size:8.5px;margin-top:2px}
+/* sun bar + GPS bar together: GPS details fold away (tap the GPS status to open) */
+body.duo #gpt{cursor:pointer;min-height:26px;line-height:26px}
+body.duo #gpt::after{content:" \25BE";color:var(--ac)}
+body.duo #gpbar.open #gpt::after{content:" \25B4"}
+body.duo #gpbar:not(.open) #gpi{display:none!important}
+body.duo #sbar,body.duo #gpbar{padding-top:5px;padding-bottom:5px;row-gap:4px}
+</style>
+<style id="boot-css">
+#boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#02060b;color:#e8f6fb;font:600 15px system-ui,sans-serif;letter-spacing:.34em}
+#boot i{width:160px;height:2px;background:linear-gradient(90deg,transparent,#5fe6ff,transparent)}
+#boot span{font:10px ui-monospace,monospace;letter-spacing:.08em;color:#86a9ba}
+</style>
+</head><body><div id="boot">PENANGGUNGAN<i></i><span>Loading terrain data</span></div>
 <div id="tl" class="p"><div class="t">PENANGGUNGAN</div><div class="s">3D Terrain HUD · <span id="ctr"></span></div></div>
 <div id="cmp" class="p"><div id="nd"><i>N</i></div></div>
 <div id="fab">
@@ -10049,64 +10135,6 @@ addEventListener('offline',()=>T('Offline \u00b7 running from the saved copy'));
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){let had=!!navigator.serviceWorker.controller;
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)T('New version ready','RELOAD',()=>location.reload());had=true});
 addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}})}})();</script>
-<style id="skin">
-:root{--fg:#e8f6fb;--mut:#86a9ba;--ac:#5fe6ff;--ac2:rgba(95,230,255,.16);--ln:rgba(95,230,255,.14);--gl:rgba(95,230,255,.55);--pn:rgba(5,14,23,.9);
---tick:linear-gradient(var(--ac),var(--ac));
---frame:var(--tick) left top/12px 1px,var(--tick) left top/1px 12px,var(--tick) right top/12px 1px,var(--tick) right top/1px 12px,var(--tick) left bottom/12px 1px,var(--tick) left bottom/1px 12px,var(--tick) right bottom/12px 1px,var(--tick) right bottom/1px 12px}
-html,body{background:radial-gradient(120% 55% at 50% 46%,#12324a 0%,#081625 48%,#02060b 100%)}
-body::after{background:radial-gradient(ellipse at 50% 52%,transparent 55%,rgba(0,0,0,.5))}
-body .p,#sbar,#gpbar,#rbic,#hud{border:1px solid var(--ln);border-radius:4px;background:var(--frame),linear-gradient(165deg,rgba(11,30,45,.93),rgba(3,10,18,.92));background-repeat:no-repeat;box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 0 22px rgba(95,230,255,.05);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#tl,#hud{width:min(272px,calc(100vw - 74px));max-width:none}
-#tl{height:54px;padding:9px 14px;overflow:hidden;white-space:nowrap}
-#tl .t{font-weight:600;font-size:14px;letter-spacing:.34em;line-height:1.3}
-#tl .s{font:10px/1.4 var(--mono);color:var(--mut);overflow:hidden;text-overflow:ellipsis}
-#hud{top:calc(72px + env(safe-area-inset-top,0px))}
-#hud::before{background:linear-gradient(90deg,transparent,var(--ac),transparent)}
-#hud .ht,#hud .htb button.on{color:var(--ac)}
-#hud .dot,#hud .htb button.on::after{background:var(--ac);box-shadow:0 0 8px var(--ac)}
-#hud .hh{min-height:38px}
-#hud .htb{border-bottom-color:var(--ln)}
-#hud .htb button{color:var(--mut);min-height:32px}
-#hud .hm,#hud .hr button{border-color:var(--ln);border-radius:3px;background:rgba(95,230,255,.04)}
-#hud .hm button{border-radius:2px;color:var(--mut)}
-#hud .hm button.on,#hud .hr button.pb.on{background:var(--ac2);color:#fff;box-shadow:inset 0 0 0 1px var(--gl)}
-#hud .hr button{color:#b4deec}
-#hud .hg{gap:1px;background:var(--ln);border:1px solid var(--ln)}
-#hud .hg>div{background:#06121d;padding:5px 6px}
-#hud .hg span,#hud .hs{color:var(--mut)}
-#hud .hs{border-top-color:var(--ln)}
-#cmp{width:54px;height:54px;border-radius:50%!important;background:repeating-conic-gradient(rgba(95,230,255,.55) 0 1deg,transparent 1deg 15deg),#05101a!important;border-color:var(--gl)!important}
-#cmp::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#05101a;border:1px solid var(--ln)}
-#cmp i{top:8px}
-#fab{gap:6px;top:calc(72px + env(safe-area-inset-top,0px));right:12px}
-.fb{width:40px;height:40px;border-radius:4px;background:var(--frame),rgba(5,16,27,.92);background-repeat:no-repeat}
-.fb:active,.fb.on{background:var(--frame),rgba(95,230,255,.2);background-repeat:no-repeat;box-shadow:0 0 16px rgba(95,230,255,.3)}
-#bl{left:8px;right:8px;max-width:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:8px 12px;font-variant-numeric:tabular-nums}
-#sbar,#gpbar,#rbic,#inf,#hint,#abt{left:8px!important;right:auto;transform:none!important;width:calc(100vw - 66px)!important;max-width:420px!important}
-#sbar,#gpbar,#rbic{box-sizing:border-box}
-#hint{white-space:normal;text-align:center}
-#abt{line-height:1.55}
-#sbar button,#gpbar button{border-radius:3px;min-height:26px;border-color:var(--gl);color:var(--ac)}
-#inf h3{letter-spacing:.04em}
-#pn{border-radius:6px;max-height:58vh;max-height:58dvh;padding:0 10px 10px;scrollbar-width:thin;scrollbar-color:var(--gl) transparent}
-#pn .sh{margin:0 -10px 8px;padding:10px 12px;background:#071724;border-bottom:1px solid var(--gl)}
-#pn .sh b{color:var(--ac);letter-spacing:.3em}
-#pn details{border:1px solid var(--ln);border-radius:3px;background:rgba(95,230,255,.03);padding:0 11px;margin-bottom:6px}
-#pn details[open]{padding-bottom:11px;background:rgba(95,230,255,.05)}
-#pn summary{min-height:40px;gap:8px;letter-spacing:.03em}
-#pn details[open]>summary{border-bottom:1px solid var(--ln);color:var(--ac)}
-#pn .seg,#pn .chip,#pn select{border-radius:3px}
-#pn .seg button{border-radius:2px}
-#pn select{background:#06121d}
-#pn .chip{min-height:30px}
-.x,.xb{border-radius:3px}
-body.so #hud,body.so #inf,body.so #abt,body.so #hint,body.so #sbar,body.so #gpbar,body.so #rbic{display:none!important}
-@media(max-width:699px){body.so #fab,body.so #cmp,body.so #tl{display:none}}
-@media(min-width:700px){#pn{right:62px;width:360px;max-height:78vh;bottom:auto;top:calc(72px + env(safe-area-inset-top,0px))}body.so #bl{display:block}}
-@media(min-width:700px) and (max-width:1000px){#pn{max-height:calc(100dvh - 180px)}}
-@media(max-height:560px){#fab{display:grid;grid-template-columns:40px 40px}#cmp{right:34px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
 <script id="plinth">
 /* Presentation base (plinth) under the DEM block. Display geometry only: no change to terrain data or measurements.
    Side-wall lines are elevation reference lines (same datum as the DEM), not geology. */
@@ -10148,7 +10176,7 @@ const floor=tex(small?1536:2048,small?1536:2048,(g,w)=>{const P_=v=>(v/W+.5)*w,k
  g.fillStyle='#bff2ff';g.textAlign='center';g.textBaseline='middle';g.font='600 '+Math.round(22*k)+'px '+mono;
  const a=ll(-H,-H),b=ll(H,H),tick=(x1,z1,x2,z2)=>{g.beginPath();g.moveTo(P_(x1),P_(z1));g.lineTo(P_(x2),P_(z2));g.stroke()};
  for(let n=Math.ceil(a[1]*20);n<=b[1]*20;n++){const lon=n/20,x=(lon-D.lon0)*KLON;tick(x,e,x,e+350);tick(x,-e,x,-e-350);g.fillText(lon.toFixed(2)+'°E',P_(x),P_(e+900))}
- for(let n=Math.ceil(b[0]*20);n<=a[0]*20;n++){const lat=n/20,z=(D.lat0-lat)*KLAT;tick(-e,z,-e-350,z);tick(e,z,e+350,z);g.save();g.translate(P_(-e-900),P_(z));g.rotate(-Math.PI/2);g.fillText(Math.abs(lat).toFixed(2)+'°S',0,0);g.restore()}
+ for(let n=Math.ceil(b[0]*20);n<=a[0]*20;n++){const lat=n/20,z=(D.lat0-lat)*KLAT;tick(-e,z,-e-350,z);tick(e,z,e+350,z);g.save();g.translate(P_(-e-900),P_(z));g.rotate(Math.PI/2);g.fillText(Math.abs(lat).toFixed(2)+'°S',0,0);g.restore()}
  g.font='700 '+Math.round(64*k)+'px '+mono;[['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]].forEach(([t,x,z])=>{g.fillStyle=t==='N'?'#ff7b72':'#e8f6fb';g.fillText(t,P_(x*(e+2400)),P_(z*(e+2400)))});
  const z=e+1900,x0=H-5000;g.fillStyle='#bff2ff';for(let i=0;i<5;i+=2)g.fillRect(P_(x0+i*1000),P_(z),P_(1000)-P_(0),9*k);g.strokeRect(P_(x0),P_(z),P_(5000)-P_(0),9*k);
  g.font='600 '+Math.round(22*k)+'px '+mono;g.fillText('0',P_(x0),P_(z+500));g.fillText('5 km',P_(H),P_(z+500))});
@@ -10159,7 +10187,11 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=H+260,pt=u=>
  const run=t=>{if(B.visible)for(const [l,o] of pl){const a=l.geometry.attributes.position;for(let i=0;i<20;i++){const [x,z]=pt(t/16000+o+i*.003);a.setXYZ(i,x,BASE+6,z)}a.needsUpdate=true}requestAnimationFrame(run)};requestAnimationFrame(run)}
 /* framing: room for the whole block */
 ct.maxDistance=90000;cam.far=260000;cam.updateProjectionMatrix();if(sc.fog)sc.fog.density=.000006;
-const view=()=>{const th=Math.tan(cam.fov*Math.PI/360),d=Math.min(85000,Math.max(S*.56/(th*cam.aspect),S*.62/th)),dir=new THREE.Vector3(-.22,.66,.72).normalize(),tg=new THREE.Vector3(0,0,0);return[tg,dir.multiplyScalar(d)]};
+const view=()=>{const th=Math.tan(cam.fov*Math.PI/360),dir=new THREE.Vector3(-.22,.66,.72).normalize(),
+ right=new THREE.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right),r=H+750;let d=30000;
+ for(const x of [-r,r])for(const z of [-r,r])for(const y of [(BASE-360)*ex,0]){const q=new THREE.Vector3(x,y,z),n=q.dot(dir);
+  d=Math.max(d,n+Math.abs(q.dot(right))/(th*cam.aspect*.94),n+Math.abs(q.dot(up))/(th*.62))}
+ return[new THREE.Vector3(0,0,0),dir.multiplyScalar(Math.min(85000,d))]};
 {const [t,p]=view();ct.target.copy(t);cam.position.copy(p);ct.update()}
 const btn=document.createElement('button');btn.className='fb';btn.id='ov';btn.setAttribute('aria-label','Overview: whole terrain block');
 btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l9 5v8l-9 5-9-5V8l9-5Z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
@@ -10183,33 +10215,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('#hhd,#ab,#tg');i
 const inf=$('inf');let was=false;new MutationObserver(()=>{const is=inf.style.display==='block';if(is&&!was&&tight()){$('abt').classList.remove('open');foldHud()}was=is}).observe(inf,{attributes:true,attributeFilter:['style']});
 })();
 </script>
-<style id="skin-fix">
-/* GPS bar: status and close on row 1, three equal buttons on row 2 */
-#gpbar::after{content:"";order:0;flex-basis:100%;height:0;margin-top:-5px}
-#gpbar #gpc,#gpbar #gpo,#gpbar #gpr{order:1;flex:1 1 0;min-width:0;white-space:nowrap}
-#gpbar #gpx{min-width:30px}
-#gpbar #gpi,#gpbar #gph{order:2}
-/* header: show area and coordinates in full */
-#tl .s{font-size:0}#tl .s #ctr{font-size:10px}
-/* no live blur over the WebGL canvas (GPU cost on phones) */
-body .p,#sbar,#gpbar,#rbic,#hud{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#fab #gp.on{background:var(--frame),rgba(95,230,255,.2);background-repeat:no-repeat}
-</style>
-<style id="skin-fix2">
-/* active buttons keep a solid dark base, also over the daylight sky */
-#fab .fb.on,#fab #gp.on,#fab .fb:active{background:var(--frame),linear-gradient(rgba(95,230,255,.26),rgba(95,230,255,.26)),#06141f;background-repeat:no-repeat;color:#fff}
-#bl .at{font-size:8.5px;margin-top:2px}
-/* sun bar + GPS bar together: GPS details fold away (tap the GPS status to open) */
-body.duo #gpt{cursor:pointer;min-height:26px;line-height:26px}
-body.duo #gpt::after{content:" \25BE";color:var(--ac)}
-body.duo #gpbar.open #gpt::after{content:" \25B4"}
-body.duo #gpbar:not(.open) #gpi{display:none!important}
-body.duo #sbar,body.duo #gpbar{padding-top:5px;padding-bottom:5px;row-gap:4px}
-</style>
 <script id="duo">
 (()=>{const a=document.getElementById('sbar'),b=document.getElementById('gpbar');if(!a||!b)return;
 const f=()=>document.body.classList.toggle('duo',getComputedStyle(a).display!=='none'&&getComputedStyle(b).display!=='none');
 const m=new MutationObserver(f);for(const e of [a,b])m.observe(e,{attributes:true,attributeFilter:['style','class']});
 document.getElementById('gpt').addEventListener('click',()=>b.classList.toggle('open'));f()})();
+</script>
+<script id="boot-end">
+/* move the skin after the styles created by the app (same cascade order as before), then reveal */
+for(const id of ['skin','skin-fix','skin-fix2']){const e=document.getElementById(id);if(e)document.body.appendChild(e)}
+{const done=()=>{const b=document.getElementById('boot');if(b)b.remove()};requestAnimationFrame(()=>requestAnimationFrame(done));setTimeout(done,1500)}
 </script>
 </body></html>
