@@ -30,8 +30,11 @@ Tap the crosshair button on the right. A blue marker with an accuracy circle is 
 - Persistent storage is requested so the browser is less likely to evict the cache.
 - A toast shows when the device goes offline or online.
 
+## Display
+Plinth with elevation reference lines (every 100 m, DEM datum), graticule floor (0.05°), 5 km scale bar and an Overview button. Presentation only; terrain data and measurements are unchanged. The plinth can be switched off in the Layers panel.
+
 ## Updating
-Change `CACHE` in `sw.js` (for example `pawitra-v11`) whenever `index.html` changes. Installed copies show "New version ready · RELOAD".
+Change `CACHE` in `sw.js` (for example `pawitra-v12`) whenever `index.html` changes. If a `data-*.js` file changes, raise its `?v=` in both `index.html` and the `DATA` list in `sw.js`. Installed copies show "New version ready · RELOAD".
 
 ## Notes
 - Service workers, GPS and motion sensors need HTTPS (GitHub Pages) or localhost. They do not run from `file://` or `content://`.
