@@ -3,9 +3,9 @@
 Offline-capable 3D terrain HUD: Sun light, shadows, sky, celestial arcs (ALT/AZ/δ/H), gnomon shadow, WMMHR2025 north reference.
 
 ## Files (upload all to the repo root)
-`index.html` (1.2 MB) · `data-tex.js` (5.2 MB) · `data-ix.js` (19.7 MB) · `data-dem.js` (4.1 MB) · `data-rbi.js` (3.0 MB) · `sw.js` · `manifest.webmanifest` · `favicon.svg` · `icon-192.png` · `icon-512.png` · `icon-maskable-512.png` · `apple-touch-icon.png`
+`index.html` (1.2 MB) · `data-tex.js` (5.2 MB) · `data-ix.js` (19.7 MB) · `data-mikro.js` (6.8 MB) · `data-dem.js` (4.1 MB) · `data-rbi.js` (3.0 MB) · `sw.js` · `manifest.webmanifest` · `favicon.svg` · `icon-192.png` · `icon-512.png` · `icon-maskable-512.png` · `apple-touch-icon.png`
 
-The app is split into several files because GitHub's web upload accepts at most 25 MB per file (the single-file build is 27.7 MB). `index.html` loads the four `data-*.js` files in order; all four must be in the repo root. The manifest and icon set (`favicon.svg`, 192/512 px icons, a maskable icon and the Apple touch icon) are included.
+The app is split into several files because GitHub's web upload accepts at most 25 MB per file (the single-file build is 27.7 MB). `index.html` loads the five `data-*.js` files in order; all five must be in the repo root. The manifest and icon set (`favicon.svg`, 192/512 px icons, a maskable icon and the Apple touch icon) are included.
 
 ## Deploy on GitHub Pages
 Repository: https://github.com/rakawi182/PAWITRA-DNS29
@@ -23,22 +23,28 @@ Tap the crosshair button on the right. A blue marker with an accuracy circle is 
 - **Height:** GPS altitude is converted to orthometric height with the **EGM2008 height anomaly grid** (112-113°E, 8-7°S, 0.01°, embedded as 27 KB) and compared with the DEM (`GPS−DEM`). Android reports ellipsoidal height, iOS reports MSL: the `ALT ELL/MSL` button sets which one your phone gives.
 - **OBS GPS / PIN:** use your GPS position, or the pin, as the observer for the Sun, shadow and celestial arcs. Point A (MEASURE) still takes priority.
 - **CENTER** moves the camera to your position.
-- Outside the 18 km DEM area the marker is hidden and the bar says so.
+- Outside the 24 km DEM area the marker is hidden and the bar says so.
 
 ## Offline behaviour
-- `sw.js` caches the app (about 28 MB) and Three.js r128 (5 scripts from jsDelivr) on first visit. Cache-first: the app is not downloaded again on every launch.
+- `sw.js` caches the app (about 41 MB) and Three.js r128 (5 scripts from jsDelivr) on first visit. Cache-first: the app is not downloaded again on every launch.
 - Persistent storage is requested so the browser is less likely to evict the cache.
 - A toast shows when the device goes offline or online.
 
 ## Updating
-Change `CACHE` in `sw.js` (for example `pawitra-v9`) whenever `index.html` changes. Installed copies show "New version ready · RELOAD".
+Change `CACHE` in `sw.js` (for example `pawitra-v11`) whenever `index.html` changes. Installed copies show "New version ready · RELOAD".
 
 ## Notes
 - Service workers, GPS and motion sensors need HTTPS (GitHub Pages) or localhost. They do not run from `file://` or `content://`.
 - The first visit must be online so Three.js can be cached.
 
 ## RBI 1:25.000 layers (BIG)
-The Layers panel has an RBI section (contours, rivers, road classes, land cover, boundaries, facility points, village and hamlet names). All layers are off by default; the choice is remembered between sessions. Data: © BIG, clipped to the 18 km area.
+The Layers panel has an RBI section (contours, rivers, road classes, land cover, boundaries, facility points, village and hamlet names). All layers are off by default; the choice is remembered between sessions. Data: © BIG, clipped to the 24 km area.
 
 ## 24 km frame
 Terrain, Sentinel-2 (12 Aug and 14 Oct 2026), WorldCover, OSM roads/trails/streams/POI cover 24 x 24 km centred on the summit (DEM 20 m grid). RBI 1:25,000 layers (BIG) cover the full 24 km (Mojokerto, Pasuruan and Sidoarjo sheets).
+
+## Search, profile and terrain layers
+- **Name search:** the *Go to* box (POINT tab) accepts a place name or coordinates. Typing shows up to 8 matches (POI, villages, sub-districts, hamlets, settlements, peaks, water; about 1,400 names). Tap one to set the target and fly there. GO, → A and → B also take names.
+- **Elevation profile:** Summit → target (POINT) and A → B (MEASURE) now show ascent/descent, maximum and mean slope, and a touch cursor (distance, height, slope) with a marker on the terrain.
+- **Slope and Aspect** (Base imagery): from the 20 m DEM, Horn method, with legends.
+- **LRM, SVF and Hillshade** (Base imagery): micro-relief from DEMNAS 8 m (local relief model, sky-view factor, multi-direction hillshade). DEMNAS is a surface model with cell-like noise at 30-50 m, so terraces under forest canopy are not reliably resolved. DEMNAS © BIG.
