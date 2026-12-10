@@ -9322,7 +9322,7 @@ return (g(i,j)*(1-u)+g(i+1,j)*u)*(1-v)+(g(i,j+1)*(1-u)+g(i+1,j+1)*u)*v};
 const ll=(x,z)=>[D.lat0-z/KLAT,D.lon0+x/KLON];
 const SK='pnt3d_v4';let SV={};try{SV=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
 let ex=(SV.ex>=1&&SV.ex<=4)?SV.ex:1,RST=false;
-const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:(()=>{try{return localStorage.getItem('pnt3d_aa')!=='0'}catch(e){return true}})(),alpha:true,powerPreference:'high-performance'});R.setPixelRatio((()=>{let c=0;try{c=+(JSON.parse(localStorage.getItem('pnt3d_perf'))||{}).cap||0}catch(e){}const m=Math.min(2,devicePixelRatio||1);return c>0?Math.min(c,m):m})());R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);
 const sc=new THREE.Scene();sc.fog=new THREE.FogExp2(0x15283a,.00003);
 const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,30,90000);cam.position.set(-1500,3800,7200);
 const ct=new THREE.OrbitControls(cam,R.domElement);ct.target.set(0,hAt(0,0)*ex,0);ct.enableDamping=true;ct.dampingFactor=.08;ct.screenSpacePanning=false;ct.rotateSpeed=.6;ct.panSpeed=.9;ct.zoomSpeed=.8;ct.maxPolarAngle=1.42;ct.maxDistance=30000;ct.minDistance=60;ct.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
@@ -9962,7 +9962,7 @@ let f=-1,l=-1;for(let b=0;b<NB;b++)if(boxVis(pl,-H-1,by0[b]*ex-1,bz0[b]-1,H+1,by
 if(f<0){G.setDrawRange(0,0);TRI_d=0}else{G.setDrawRange(bi0[f],bi1[l]-bi0[f]);TRI_d=(bi1[l]-bi0[f])/3}
 if(CTo&&CTo.visible){let n=0;for(const c of CTo.children){const b=c.userData.b,v=boxVis(pl,b[0]-1,b[1]*ex-1,b[2]-1,b[3]+1,b[4]*ex+1,b[5]+1);c.visible=v;if(v)n+=c.userData.n}CTo.userData.drawn=n}};
 const nf=v=>v.toLocaleString('en-US');let hf=0,f0=performance.now(),fc=0,fps=0;
-const hl=()=>{requestAnimationFrame(hl);const t=performance.now();HU.uT.value=t/1000;HU.uPx.value=innerHeight/(2*Math.tan(cam.fov*Math.PI/360))*35;
+const hl=()=>{requestAnimationFrame(hl);const t=performance.now();HU.uT.value=t/1000;HU.uPx.value=innerHeight/(2*Math.tan(cam.fov*Math.PI/360))*35*(window.__prk||1);
 if(tgm.visible){tgm.position.y=tgm.userData.h*ex;tgm.scale.setScalar(Math.max(8,cam.position.distanceTo(tgm.position)*.012)*(1+.12*Math.sin(t/250)))}if(pTga.visible){pTga.position.y=hAt(pA[0],pA[1])*ex;pTga.scale.setScalar(Math.max(8,cam.position.distanceTo(pTga.position)*.012)*(1+.12*Math.sin(t/250+1.5)))}if(pMln.visible)pMln.scale.y=ex;
 fc++;if(t-f0>500){fps=Math.round(fc*1000/(t-f0));fc=0;f0=t;const pc=PT&&PT.visible?PT.geometry.attributes.position.count:0,sgt=(CTo&&CTo.visible?CTo.userData.total:0)+(WR&&WR.visible?WR.geometry.attributes.position.count/2:0),sgd=(CTo&&CTo.visible?CTo.userData.drawn:0)+(WR&&WR.visible?WR.geometry.attributes.position.count/2:0);
 $('hsy').innerHTML=pCells([['MODE',vm.toUpperCase()],['FPS',fps],['CPU',(window.__cpu||0).toFixed(1)+' ms'],['POINTS',nf(pc)],['SEGMENTS',nf(sgd)+' / '+nf(sgt)],['TRIANGLES',nf(Math.round(TRI_d))+' / '+nf(TRI_t)]]);$('hsm').textContent=`${vm.toUpperCase()} · ${fps} FPS`}};hl();
@@ -10021,7 +10021,7 @@ window.__rbiAd=(x,z)=>{const a=adQ(),p=hit(a,x,-z);if(!p)return['—','—'];con
 window.__rbiTx=(x,z)=>{const a=window.__rbiAd(x,z);return a[0]==='—'?'':' · Desa '+a[0]+', Kec. '+a[1].split(' · ')[0]};
 // ---- point layers (one Points object per group, constant pixel size) ----
 const PG=[['spot','Spot height','#ffe0a0',3,7.5],['edu','Education','#6bd6ff',1,5.5],['wor','Worship','#c8a2ff',2,6.5],['hlt','Health','#ff6b81',0,6],['gov','Government','#ffd166',1,6],['km','KM post','#ffffff',0,4.5],['brg','Bridge','#9fb0bd',0,4],['bld','Buildings','#ff8a65',1,3.6],['oth','Other facilities','#7bffb0',2,6.5]];
-const PU={uPx:{value:Math.min(2,devicePixelRatio||1)}};
+const PU=window.__PU={uPx:{value:Math.min(2,devicePixelRatio||1)}};
 const VS='uniform float uPx,uSz;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=uSz*uPx;}';
 const FS='uniform vec3 uCol;uniform float uSh;void main(){vec2 p=gl_PointCoord*2.-1.;float d;if(uSh<.5)d=length(p);else if(uSh<1.5)d=max(abs(p.x),abs(p.y));else if(uSh<2.5)d=abs(p.x)+abs(p.y);else{d=max(abs(p.x)*1.25-(p.y+.9)*.5,p.y-.85)+.45;d=d*1.1;if(p.y<-.9)d=2.;}if(d>1.)discard;gl_FragColor=d>.66?vec4(0.,0.,0.,.78):vec4(uCol,1.);}';
 const PO={};let lastEx=ex;
@@ -10272,6 +10272,47 @@ d.querySelector('#gsw').addEventListener('change',e=>setOn(e.target.checked));
 d.querySelector('#gop').addEventListener('input',e=>{op=+e.target.value;sync()});d.querySelector('#gop').addEventListener('change',save);
 d.addEventListener('click',e=>{const r=e.target.closest('.gl');if(!r||!lab)return;const i=+r.dataset.i;hl=hl===i?-1:i;d.querySelectorAll('.gl').forEach(x=>x.classList.toggle('on',+x.dataset.i===hl));if(hl>=0&&!on)setOn(true);paint()});
 }catch(e){console.warn('geo',e)}})();
+</script>
+<script id="perf">
+/* Performance controls. Full resolution is always restored when the camera stops; nothing changes the data or the layers. */
+(()=>{try{
+const KEY='pnt3d_perf';let st={adapt:true,idle:false,cap:0};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const dprE=Math.min(2,devicePixelRatio||1);let base=R.getPixelRatio(),cur=base;
+const low=()=>Math.min(base,Math.max(1,base*.6));
+const apply=v=>{if(Math.abs(v-cur)<.01)return;cur=v;R.setPixelRatio(v);window.__prk=v/dprE;if(window.__PU)window.__PU.uPx.value=v;window.__pr=v};
+window.__prk=base/dprE;window.__pr=base;if(window.__PU)window.__PU.uPx.value=base;
+const lp=new THREE.Vector3(),lq=new THREE.Quaternion();lp.copy(cam.position);lq.copy(cam.quaternion);let lastMove=0,lastR=0,wake=0,down=false,movedSince=false;
+const moved=()=>{const p=cam.position,q=cam.quaternion,d=p.distanceToSquared(lp)>.25||(1-Math.abs(q.dot(lq)))>2e-8;lp.copy(p);lq.copy(q);return d};
+const W=()=>{wake=performance.now()};
+['wheel','keydown','touchstart','input','change','click'].forEach(e=>addEventListener(e,W,{passive:true,capture:true}));
+addEventListener('pointerdown',()=>{down=true;movedSince=false;W()},{passive:true,capture:true});
+['pointerup','pointercancel'].forEach(e=>addEventListener(e,()=>{down=false;W()},{passive:true,capture:true}));
+addEventListener('pointermove',()=>{if(down)W()},{passive:true,capture:true});
+const orig=R.render.bind(R);
+R.render=(s,c)=>{const n=performance.now(),mv=moved();if(mv){lastMove=n;if(down)movedSince=true}
+ const moving=mv||(down&&movedSince);
+ if(st.adapt){if(moving&&cur!==low())apply(low());else if(!moving&&n-lastMove>350&&cur!==base)apply(base)}else if(cur!==base)apply(base);
+ if(st.idle&&!moving&&n-Math.max(lastMove,wake)>1500&&n-lastR<250)return;
+ lastR=n;orig(s,c)};
+const d=document.createElement('details');d.open=false;
+d.innerHTML='<summary>Performance <span id=prn style="margin-left:auto;color:var(--mut);font-size:10px"></span></summary>'
++'<label class=row><span>Lower resolution while moving</span><span class=sw><input type=checkbox id=pad'+(st.adapt?' checked':'')+'><i></i></span></label>'
++'<label class=row><span>Max render scale</span><select id=pcap><option value=0>Native</option><option value=1.5>1.5×</option><option value=1>1.0×</option></select></label>'
++'<label class=row><span>Idle saving (5 fps when still)</span><span class=sw><input type=checkbox id=pid'+(st.idle?' checked':'')+'><i></i></span></label>'
++'<label class=row><span>Anti-aliasing (needs reload)</span><span class=sw><input type=checkbox id=paa><i></i></span></label>'
++'<div class=nt>Moving resolution drops to about 60% (not below 1.0×) only while the view is moving and returns to full about 0.35 s after it stops, so still images keep full detail. Max render scale and anti-aliasing lower quality permanently and are for testing what your GPU can take. Idle saving only reduces heat and battery; it does not raise the FPS while moving.</div>'
++'<div class=nt><button class=xb id=prl style="width:auto;padding:0 12px">Reload to apply</button></div>';
+document.getElementById('pn').appendChild(d);
+const sel=d.querySelector('#pcap');sel.value=String(st.cap||0);
+let aa=true;try{aa=localStorage.getItem('pnt3d_aa')!=='0'}catch(e){};d.querySelector('#paa').checked=aa;
+d.querySelector('#pad').addEventListener('change',e=>{st.adapt=e.target.checked;save()});
+d.querySelector('#pid').addEventListener('change',e=>{st.idle=e.target.checked;save()});
+sel.addEventListener('change',()=>{st.cap=+sel.value;save();base=st.cap>0?Math.min(st.cap,dprE):dprE;apply(base)});
+d.querySelector('#paa').addEventListener('change',e=>{try{localStorage.setItem('pnt3d_aa',e.target.checked?'1':'0')}catch(x){}});
+d.querySelector('#prl').addEventListener('click',()=>location.reload());
+const lab=d.querySelector('#prn');setInterval(()=>{lab.textContent='scale '+cur.toFixed(2)+'×'},500);
+}catch(e){console.warn('perf',e)}})();
 </script>
 <script id="boot-end">
 /* move the skin after the styles created by the app (same cascade order as before), then reveal */
