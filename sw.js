@@ -1,6 +1,6 @@
-const CACHE='pawitra-v18';
+const CACHE='pawitra-v20';
 // Data files carry the same ?v= as in index.html. Unchanged data is copied from the old cache, not downloaded again.
-const DATA=['./data-tex.js?v=31','./data-ix.js?v=31','./data-mikro.js?v=33','./data-dem.js?v=31','./data-rbi.js?v=32'];
+const DATA=['./data-tex.js?v=31','./data-ix.js?v=31','./data-mikro.js?v=33','./data-dem.js?v=31','./data-rbi.js?v=32','./data-ndmi.js?v=1'];
 const LOCAL=['./index.html','./manifest.webmanifest','./favicon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 async function putData(c,u){let hit=await caches.match(u);
 if(!hit&&await caches.has('pawitra-v10'))hit=await (await caches.open('pawitra-v10')).match(u.split('?')[0]);
