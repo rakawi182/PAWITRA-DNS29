@@ -37,7 +37,7 @@ Plinth with elevation reference lines (every 100 m, DEM datum), graticule floor 
 Optional layer (Layers panel, off by default): Pandaan 1608-13 geological map by remote-sensing interpretation, 1:50,000 (Badan Geologi, Pusat Survei Geologi, 2013), colour-classified from the scanned map and resampled to the DEM frame. Indicative only; many units share almost the same legend colour, which the panel lists. Source map: not for sale. Penanggungan unit list after Paripurno et al. 2018, IOP Conf. Ser.: Earth Environ. Sci. 212, 012045 (CC BY 3.0).
 
 ## Updating
-Change `CACHE` in `sw.js` (for example `pawitra-v17`) whenever `index.html` changes. If a `data-*.js` file changes, raise its `?v=` in both `index.html` and the `DATA` list in `sw.js`. Installed copies show "New version ready · RELOAD".
+Change `CACHE` in `sw.js` (for example `pawitra-v18`) whenever `index.html` changes. If a `data-*.js` file changes, raise its `?v=` in both `index.html` and the `DATA` list in `sw.js`. Installed copies show "New version ready · RELOAD".
 
 ## Notes
 - Service workers, GPS and motion sensors need HTTPS (GitHub Pages) or localhost. They do not run from `file://` or `content://`.
