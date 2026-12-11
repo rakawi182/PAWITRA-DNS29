@@ -3,7 +3,7 @@
 Offline-capable 3D terrain HUD: Sun light, shadows, sky, celestial arcs (ALT/AZ/δ/H), gnomon shadow, WMMHR2025 north reference.
 
 ## Files (upload all to the repo root)
-`index.html` (1.2 MB) · `data-tex.js` (5.2 MB) · `data-ix.js` (19.7 MB) · `data-mikro.js` (6.8 MB) · `data-dem.js` (4.1 MB) · `data-rbi.js` (3.0 MB) · `sw.js` · `manifest.webmanifest` · `favicon.svg` · `icon-192.png` · `icon-512.png` · `icon-maskable-512.png` · `apple-touch-icon.png`
+`index.html` (1.4 MB) · `data-tex.js` (5.2 MB) · `data-ix.js` (19.7 MB) · `data-mikro.js` (6.8 MB) · `data-dem.js` (4.1 MB) · `data-rbi.js` (3.0 MB) · `sw.js` · `manifest.webmanifest` · `favicon.svg` · `icon-192.png` · `icon-512.png` · `icon-maskable-512.png` · `apple-touch-icon.png`
 
 The app is split into several files because GitHub's web upload accepts at most 25 MB per file (the single-file build is 27.7 MB). `index.html` loads the five `data-*.js` files in order; all five must be in the repo root. The manifest and icon set (`favicon.svg`, 192/512 px icons, a maskable icon and the Apple touch icon) are included.
 
@@ -39,8 +39,20 @@ Optional layer (Layers panel, off by default): Pandaan 1608-13 geological map by
 ## NDMI layer
 Optional layer (droplet button or Layers panel, off by default): Sentinel-2 L2A NDMI of 14 Oct 2026, averaged 2×2 to 20 m and placed on the DEM grid (`data-ndmi.js`, cached like the other data files; raise `?v=` in `index.html` and `sw.js` if it is replaced).
 
+## Lithology layer
+Optional layer (mountain button or Layers panel, off by default): Badan Geologi hydrogeology map layer “Litologi Akuifer”, vector polygons (8 lithology classes with permeability class and age) clipped to the 24 km box and drawn from the vectors. Regional generalisation: no formation names and no faults.
+
+## Geology, ground-movement, aquifer, fault layers
+Optional layers (Layers panel, off by default; the choice is remembered), vector data from the Kebijakan Satu Peta service (BIG / Badan Geologi), clipped to the 24 km box and embedded in `index.html`:
+- **Geology 1:100,000** (layer 8): 8 units, drawn from the polygons. Different map from the Pandaan 1:50,000 raster layer, so codes and boundaries do not match one to one.
+- **Ground movement** (layer 13): 4 susceptibility zones (very low to high), year 2016. A susceptibility map, not a hazard or risk map.
+- **Aquifer productivity** (layer 16): 7 units (aquifer type, productivity class, yield class). Regional map, does not replace a well test.
+- **Faults and lineaments** (layers 44 and 9): 2 active faults (JM 48, JM 62; 1:1,000,000 compilation, so indicative only) and 3 lineaments of undefined type, draped on the terrain.
+
+Tapping the terrain shows the unit of every active layer (lines within about 200 m). Display layers only; terrain data and measurements are unchanged.
+
 ## Updating
-Change `CACHE` in `sw.js` (for example `pawitra-v21`) whenever `index.html` changes. If a `data-*.js` file changes, raise its `?v=` in both `index.html` and the `DATA` list in `sw.js`. Installed copies show "New version ready · RELOAD".
+Change `CACHE` in `sw.js` (for example `pawitra-v24`) whenever `index.html` changes. If a `data-*.js` file changes, raise its `?v=` in both `index.html` and the `DATA` list in `sw.js`. Installed copies show "New version ready · RELOAD".
 
 ## Notes
 - Service workers, GPS and motion sensors need HTTPS (GitHub Pages) or localhost. They do not run from `file://` or `content://`.
