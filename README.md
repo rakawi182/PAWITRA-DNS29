@@ -52,7 +52,7 @@ Optional layers (Layers panel, off by default; the choice is remembered), vector
 Tapping the terrain shows the unit of every active layer (lines within about 200 m). Display layers only; terrain data and measurements are unchanged.
 
 ## Updating
-Change `CACHE` in `sw.js` (for example `pawitra-v24`) whenever `index.html` changes. If a `data-*.js` file changes, raise its `?v=` in both `index.html` and the `DATA` list in `sw.js`. Installed copies show "New version ready · RELOAD".
+Change `CACHE` in `sw.js` (for example `pawitra-v25`) whenever `index.html` changes. If a `data-*.js` file changes, raise its `?v=` in both `index.html` and the `DATA` list in `sw.js`. Installed copies show "New version ready · RELOAD".
 
 ## Notes
 - Service workers, GPS and motion sensors need HTTPS (GitHub Pages) or localhost. They do not run from `file://` or `content://`.

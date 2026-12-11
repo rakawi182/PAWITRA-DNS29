@@ -10557,6 +10557,19 @@ if(st.f.on||st.l.on)build();
 const loop=()=>{sync();requestAnimationFrame(loop)};requestAnimationFrame(loop);
 }catch(e){console.warn('vec-line',e)}})();
 </script>
+<script id="order">
+/* Orders the Layers panel and the right-hand buttons by hierarchy: display and imagery, thematic geology/hydrology, reference vectors, view and system.
+   Moves existing elements only; nothing is added, removed or changed. */
+(()=>{try{
+const pn=document.getElementById('pn');
+if(pn){const P=['Render mode','Base imagery','Moisture','Land cover','Geology \u00b7 Pandaan','Geology \u00b7 1:100,000','Lithology','Ground movement','Aquifer productivity','Faults','RBI','Points of interest','Linework','View','Base platform','Performance'];
+ const ds=[...pn.children].filter(e=>e.tagName==='DETAILS'),key=e=>{const s=e.querySelector('summary'),t=s?s.textContent.trim():'';const i=P.findIndex(p=>t.startsWith(p)||t.startsWith(p.replace('&','&amp;')));return i<0?P.length:i};
+ ds.map((e,i)=>[e,i]).sort((a,b)=>key(a[0])-key(b[0])||a[1]-b[1]).forEach(([e])=>pn.appendChild(e));
+ const r=document.getElementById('rst');if(r)pn.appendChild(r)}
+const fab=document.getElementById('fab');
+if(fab){for(const id of ['tg','rs','ov','gb','lb','nb','sl','gp','ab']){const b=document.getElementById(id);if(b&&b.parentNode===fab)fab.appendChild(b)}}
+}catch(e){console.warn('order',e)}})();
+</script>
 <script id="boot-end">
 /* move the skin after the styles created by the app (same cascade order as before), then reveal */
 for(const id of ['skin','skin-fix','skin-fix2']){const e=document.getElementById(id);if(e)document.body.appendChild(e)}
