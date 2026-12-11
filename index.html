@@ -10570,7 +10570,32 @@ const fab=document.getElementById('fab');
 if(fab){for(const id of ['tg','rs','ov','gb','lb','nb','sl','gp','ab']){const b=document.getElementById(id);if(b&&b.parentNode===fab)fab.appendChild(b)}}
 }catch(e){console.warn('order',e)}})();
 </script>
-<script id="boot-end">
+<script id="excl">
+/* One thematic overlay at a time. Every thematic overlay draws the whole visible terrain once more, so with several on the
+   FPS drops. This block only switches the other overlay switches off (through their own handlers); nothing else changes. */
+(()=>{try{
+const KEY='pnt3d_excl';let one=true;try{one=localStorage.getItem(KEY)!=='0'}catch(e){}
+const pn=document.getElementById('pn');if(!pn)return;
+const sws=()=>[...pn.querySelectorAll('#gsw,#lsw,#nsw,.vsw')];
+let prev=new Set();
+const count=()=>{try{return world.children.filter(o=>o.isMesh&&o!==tm&&o.geometry===tm.geometry&&o.visible).length}catch(e){return 0}};
+const off=s=>{if(s.checked){s.checked=false;s.dispatchEvent(new Event('change',{bubbles:true}))}};
+const enforce=()=>{const on=sws().filter(s=>s.checked);
+ if(one&&on.length>1){const fresh=on.filter(s=>!prev.has(s)),keep=fresh.length?fresh[fresh.length-1]:on[on.length-1];on.forEach(s=>{if(s!==keep)off(s)})}
+ prev=new Set(sws().filter(s=>s.checked))};
+const pf=[...pn.querySelectorAll('details')].find(d=>{const s=d.querySelector('summary');return s&&s.textContent.trim().startsWith('Performance')});
+const box=pf||pn.appendChild(Object.assign(document.createElement('details'),{innerHTML:'<summary>Layer limit</summary>'}));
+const w=document.createElement('div');
+w.innerHTML='<label class=row><span>One thematic layer at a time</span><span class=sw><input type=checkbox id=pex'+(one?' checked':'')+'><i></i></span></label>'
++'<div class=nt>Each thematic layer (geology, lithology, ground movement, aquifer, moisture) draws the terrain once more. With several on, the FPS falls roughly with their number. Overlay passes drawn now: <b id=pov>0</b>.</div>';
+box.appendChild(w);
+w.querySelector('#pex').addEventListener('change',e=>{one=e.target.checked;try{localStorage.setItem(KEY,one?'1':'0')}catch(x){}enforce()});
+pn.addEventListener('change',()=>setTimeout(enforce,0));
+document.addEventListener('click',()=>setTimeout(enforce,0),true);
+setTimeout(enforce,300);
+const pov=w.querySelector('#pov');setInterval(()=>{pov.textContent=count()},700);
+}catch(e){console.warn('excl',e)}})();
+</script><script id="boot-end">
 /* move the skin after the styles created by the app (same cascade order as before), then reveal */
 for(const id of ['skin','skin-fix','skin-fix2']){const e=document.getElementById(id);if(e)document.body.appendChild(e)}
 {const done=()=>{const b=document.getElementById('boot');if(b)b.remove()};requestAnimationFrame(()=>requestAnimationFrame(done));setTimeout(done,1500)}
