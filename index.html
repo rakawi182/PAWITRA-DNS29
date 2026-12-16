@@ -9451,7 +9451,9 @@ const sv=()=>{if(RST)return;try{localStorage.setItem(SK,JSON.stringify({ex,base,
 $('msh').value=MS;$('msh').addEventListener('change',e=>{MSsel=+e.target.value;sv();location.reload()});
 buildLegend();
 $('tg').onclick=()=>setSheet(!pn.classList.contains('open'));
-$('rs').onclick=()=>{fl={t0:performance.now(),a:ct.target.clone(),b:new THREE.Vector3(0,hAt(0,0)*ex,0),ca:cam.position.clone(),cb:new THREE.Vector3(-1500,3800,7200)}};
+const HOMEV={x:-2494,z:-423,az:97,tilt:19,rng:4160};
+const homeView=()=>{const ty=hAt(HOMEV.x,HOMEV.z)*ex,a=HOMEV.az*Math.PI/180,t=HOMEV.tilt*Math.PI/180,h=HOMEV.rng*Math.cos(t);return{t:new THREE.Vector3(HOMEV.x,ty,HOMEV.z),p:new THREE.Vector3(HOMEV.x-Math.sin(a)*h,ty+HOMEV.rng*Math.sin(t),HOMEV.z+Math.cos(a)*h)}};
+$('rs').onclick=()=>{const hv=homeView();fl={t0:performance.now(),a:ct.target.clone(),b:hv.t,ca:cam.position.clone(),cb:hv.p}};
 $('ab').onclick=()=>$('abt').classList.toggle('open');
 if(innerWidth>=700)setSheet(true);
 const hint=$('hint');setTimeout(()=>hint.style.opacity=0,7000);R.domElement.addEventListener('pointerdown',()=>hint.style.opacity=0,{once:true});
@@ -9993,9 +9995,9 @@ rbj4:{n:'Footpath · RBI',c:0xffb067,cc:0xf2f2f2,op:.8,w:.5,kc:.4,dash:true,lod:
 rbrl:{n:'Railway',c:0xe8e8e8,cc:0x20262c,op:.9,w:1,kc:.6,dash:true},
 rbpl:{n:'Power line',c:0xffd24a,cc:0x161b20,op:.8,w:.6,kc:.4},
 rbbr:{n:'Bridge',c:0xff9ecb,cc:0x161b20,op:.9,w:1.6,kc:.5},
-rbb1:{n:'Boundary · regency',c:0xe58cff,cc:0x161b20,op:.95,w:1.6,kc:.5},
-rbb2:{n:'Boundary · district',c:0xc9a0ff,cc:0x161b20,op:.9,w:1.2,kc:.45,dash:true},
-rbb3:{n:'Boundary · village',c:0xa9b0ff,cc:0x161b20,op:.8,w:.8,kc:.4,dash:true,lod:[3000,8000]}};
+rbb1:{n:'Boundary · regency',c:0xff3df2,cc:0x0a0d12,op:1,w:2.6,kc:.9},
+rbb2:{n:'Boundary · district',c:0xff9a1a,cc:0x0a0d12,op:1,w:2,kc:.85,dash:true},
+rbb3:{n:'Boundary · village',c:0x22e6ff,cc:0x0a0d12,op:.95,w:1.2,kc:.8,dash:true,lod:[5000,15000]}};
 const LD={rbk1:['kon',a=>a[1]===1],rbk2:['kon',a=>a[1]!==1],rbsg:['sgl',a=>a[0]>0],rbsa:['sgl',a=>a[0]===0],rbj1:['jln',a=>a<=1],rbj2:['jln',a=>a===2||a===3],rbj3:['jln',a=>a===4],rbj4:['jln',a=>a===5],rbrl:['rel'],rbpl:['kbl'],rbbr:['jbl'],rbb1:['bk'],rbb2:['bc'],rbb3:['bd']};
 const lineArr=k=>{const[s,f]=LD[k],F=cached('ln'+s,()=>dec(RBI.ln[s].g)),A=RBI.ln[s].a,o=[];F.forEach((parts,i)=>{if(f&&!f(A[i]))return;parts.forEach(p=>o.push(p))});return o};
 const lineOn=(k,on)=>{if(on&&!L[k]){LS[k]=Object.assign({},LST[k],{b:LST[k].op});LS[k].op=LS[k].b*ST.lw;mkL(k,lineArr(k));if(LS[k].co&&LS[k].nocas)LS[k].co.visible=false}if(L[k])L[k].visible=!!on};
@@ -10019,6 +10021,28 @@ const hit=(arr,x,y)=>{for(const p of arr)if(x>=p.bb[0]&&x<=p.bb[2]&&y>=p.bb[1]&&
 window.__rbiLU=(x,z)=>{const q=luQ(),y=-z;for(let i=q.length-1;i>=0;i--)if(hit(q[i],x,y))return RBI.lu[i][1];return'—'};
 window.__rbiAd=(x,z)=>{const a=adQ(),p=hit(a,x,-z);if(!p)return['—','—'];const i=a.indexOf(p),t=RBI.pg.adm.a[i];return[SS[t[0]],SS[t[1]]+' · '+SS[t[2]]]};
 window.__rbiTx=(x,z)=>{const a=window.__rbiAd(x,z);return a[0]==='—'?'':' · Desa '+a[0]+', Kec. '+a[1].split(' · ')[0]};
+// ---- administrative area tint: colour fill by village / district / regency ----
+const AL={village:['Village',a=>a[0]+'|'+a[1]+'|'+a[2],6],district:['District',a=>a[1]+'|'+a[2],8],regency:['Regency',a=>''+a[2],8]};
+if(!AL[ST.al])ST.al='village';if(typeof ST.ao!=='number')ST.ao=.4;
+const APAL=['#ff5d73','#ffb14a','#f2e04a','#5fd38d','#4fc3f7','#9a8cff','#d27bff','#ff8ad8'];
+const adCol=lv=>cached('adc'+lv,()=>{const A=RBI.pg.adm.a,F=adQ(),kf=AL[lv][1],P=AL[lv][2],gid=[],ids=new Map();
+A.forEach((a,i)=>{const k=kf(a);if(!ids.has(k))ids.set(k,ids.size);gid[i]=ids.get(k)});
+const n=ids.size,adj=Array.from({length:n},()=>new Set()),vm=new Map();
+F.forEach((p,i)=>{const g=gid[i];p.rings.forEach(r=>{for(let j=0;j<r.length;j+=2){const key=(Math.round(r[j]*10)+2e5)*1e6+Math.round(r[j+1]*10)+2e5;let s=vm.get(key);if(!s)vm.set(key,s=new Set());s.add(g)}})});
+vm.forEach(s=>{if(s.size>1){const a=[...s];for(const x of a)for(const y of a)if(x!==y)adj[x].add(y)}});
+const col=new Array(n).fill(-1),sat=Array.from({length:n},()=>new Set()),use=new Array(P).fill(0);
+for(let t=0;t<n;t++){let b=-1;for(let i=0;i<n;i++)if(col[i]<0&&(b<0||sat[i].size>sat[b].size||(sat[i].size===sat[b].size&&adj[i].size>adj[b].size)))b=i;
+let c=-1;for(let q=0;q<P;q++)if(!sat[b].has(q)&&(c<0||use[q]<use[c]))c=q;
+if(c<0){c=0;while(sat[b].has(c))c++}
+col[b]=c;if(c<P)use[c]++;adj[b].forEach(j=>sat[j].add(c))}
+return gid.map(g=>col[g]%APAL.length)});
+const TA=Math.min(T,2048),cvA=document.createElement('canvas');cvA.width=cvA.height=TA;const cxA=cvA.getContext('2d');
+const texA=new THREE.CanvasTexture(cvA);texA.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+const ovAm=new THREE.MeshBasicMaterial({map:texA,transparent:true,opacity:ST.ao,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+const ovA=new THREE.Mesh(G,ovAm);ovA.renderOrder=2;ovA.visible=false;world.add(ovA);
+const paintA=()=>{const ci=adCol(ST.al),F=adQ(),k=TA/S;cxA.clearRect(0,0,TA,TA);cxA.lineJoin='round';cxA.lineWidth=1;
+F.forEach((p,i)=>{const h=APAL[ci[i]];cxA.fillStyle=h;cxA.strokeStyle=h;cxA.beginPath();p.rings.forEach(r=>{for(let j=0;j<r.length;j+=2){const px=(r[j]+H)*k,py=(H-r[j+1])*k;j?cxA.lineTo(px,py):cxA.moveTo(px,py)}cxA.closePath()});cxA.fill('evenodd');cxA.stroke()});texA.needsUpdate=true};
+const tintOn=on=>{ST.at=on?1:0;if(on)paintA();ovA.userData.on=!!on};
 // ---- point layers (one Points object per group, constant pixel size) ----
 const PG=[['spot','Spot height','#ffe0a0',3,7.5],['edu','Education','#6bd6ff',1,5.5],['wor','Worship','#c8a2ff',2,6.5],['hlt','Health','#ff6b81',0,6],['gov','Government','#ffd166',1,6],['km','KM post','#ffffff',0,4.5],['brg','Bridge','#9fb0bd',0,4],['bld','Buildings','#ff8a65',1,3.6],['oth','Other facilities','#7bffb0',2,6.5]];
 const PU=window.__PU={uPx:{value:Math.min(2,devicePixelRatio||1)}};
@@ -10078,6 +10102,7 @@ const html=`<details id=rbd><summary>RBI 1:25.000 · BIG</summary><div class=nt>
 <div class=lr>Relief &amp; water</div><div class=chips>${['rbk1','rbk2'].map(lc).join('')}${CH('nko','Contour labels','#ffe2a0')}${['rbsg','rbsa'].map(lc).join('')}</div>
 <div class=lr>Transport</div><div class=chips>${['rbj1','rbj2','rbj3','rbj4','rbrl','rbbr','rbpl'].map(lc).join('')}${pcs('km')}${pcs('brg')}</div>
 <div class=lr>Administrative</div><div class=chips>${['rbb1','rbb2','rbb3'].map(lc).join('')}${CH('nad','Village names','#d2c0ff')}${CH('nse','District / regency names','#e9d3ff')}</div>
+<div class=lr>Area colour</div><label class=row><span>Tint administrative areas</span><span class=sw><input type=checkbox id=rbtn ${ST.at?'checked':''}><i></i></span></label><div class=chips>${Object.keys(AL).map(k=>`<button class="chip${ST.al===k?' on':''}" data-ra=${k}><i style="background:${APAL[0]}"></i>${AL[k][0]}</button>`).join('')}</div><div class=rg><span>Tint opacity</span><input type=range id=rbao min=10 max=100 step=5 value=${Math.round(ST.ao*100)}><b id=rbav>${Math.round(ST.ao*100)}%</b></div>
 <div class=lr>Land use</div><label class=row><span>Show RBI land use</span><span class=sw><input type=checkbox id=rblu ${ST.on.lu?'checked':''}><i></i></span></label><div class=rg><span>Opacity</span><input type=range id=rblo min=10 max=100 step=5 value=${Math.round(ST.lo*100)}><b id=rblv>${Math.round(ST.lo*100)}%</b></div><div class=chips>${RBI.lu.map((c,i)=>`<button class="chip${ST.lu[i]?' on':''}" data-rl=${i}><i style="background:${c[2]}"></i>${c[1]}</button>`).join('')}</div>
 <div class=lr>Points &amp; names</div><div class=chips>${['spot','edu','wor','hlt','gov','oth','bld'].map(pcs).join('')}${CH('npk','Peaks &amp; relief','#ffd9a0')}${CH('nst','Village centres','#ddd7ff')}${CH('ndu','Hamlet names (dusun)','#f3e6c4')}${CH('nwt','Water names','#a6d6ff')}${CH('nfc','Facility names','#ffffff')}</div>
 <div class=rg><span>Line opacity</span><input type=range id=rblw min=30 max=100 step=5 value=${Math.round(ST.lw*100)}><b id=rbllv>${Math.round(ST.lw*100)}%</b></div>
@@ -10095,13 +10120,19 @@ const k=b.dataset.rb;if(k==='off'){Object.keys(ST.on).forEach(q=>{if(ST.on[q])ap
 const on=!ST.on[k];ST.on[k]=on?1:0;b.classList.toggle('on',on);if(LD[k]||PG.some(g=>g[0]===k)||k==='lu')later(k,on,b);else{sync();save()}});
 pn.addEventListener('change',e=>{if(e.target.id==='rblu')later('lu',e.target.checked)});
 pn.addEventListener('input',e=>{const t=e.target;if(t.id==='rblo'){ST.lo=t.value/100;ovm.opacity=ST.lo;$('rblv').textContent=t.value+'%';save()}else if(t.id==='rblw'){ST.lw=t.value/100;$('rbllv').textContent=t.value+'%';for(const k in LST)if(LS[k]&&LS[k].b){LS[k].op=LS[k].b*ST.lw;applyLn(k)}save()}});
+// ---- administrative tint controls ----
+const syncT=()=>{pn.querySelectorAll('[data-ra]').forEach(b=>b.classList.toggle('on',b.dataset.ra===ST.al));const c=$('rbtn');if(c)c.checked=!!ST.at};
+pn.addEventListener('change',e=>{if(e.target.id==='rbtn'){try{tintOn(e.target.checked)}catch(x){console.warn('tint',x)}syncT();save()}});
+pn.addEventListener('click',e=>{const b=e.target.closest('button[data-ra]');if(!b)return;ST.al=b.dataset.ra;try{tintOn(true)}catch(x){console.warn('tint',x)}syncT();save()});
+pn.addEventListener('input',e=>{if(e.target.id==='rbao'){ST.ao=e.target.value/100;ovAm.opacity=ST.ao;$('rbav').textContent=e.target.value+'%';save()}});
 // ---- per-frame hooks ----
-const oc=window.__cull;window.__cull=()=>{if(oc)oc();ov.visible=!!ov.userData.on&&tm.visible;
+const oc=window.__cull;window.__cull=()=>{if(oc)oc();ov.visible=!!ov.userData.on&&tm.visible;ovA.visible=!!ovA.userData.on&&tm.visible;
 for(const k in LST){const s=LS[k];if(s&&s.nocas&&s.co&&s.co.visible)s.co.visible=false}
 if(ex!==lastEx){lastEx=ex;for(const k in PO){const o=PO[k],p=o.geometry.attributes.position,h=o.userData.h0;for(let i=0;i<h.length;i++)p.array[i*3+1]=h[i]*ex+8;p.needsUpdate=true}}};
 const oh=window.__hlab;window.__hlab=()=>{if(oh)oh();try{rbLabels()}catch(e){}};
 // restore saved state (staggered so start-up stays light)
 let dly=300;Object.keys(ST.on).forEach(k=>{if(ST.on[k]){setTimeout(()=>{try{apply(k,true)}catch(e){console.warn('RBI',k,e)}sync()},dly);dly+=250}});
+setTimeout(()=>{try{if(ST.at)tintOn(true)}catch(e){console.warn('tint',e)}},500);
 sync();
 }catch(e){console.warn('RBI module',e)}})();
 
