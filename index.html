@@ -9314,6 +9314,17 @@ return{WMM,GEO,decYear,gridConv,parseLL,selfTest,los,S,init,conv,fmt,inv:(a,b,c,
 <script src="data-mikro.js?v=33"></script>
 <script src="data-dem.js?v=31"></script>
 <script src="data-rbi.js?v=32"></script>
+<script id="cop30-load">
+/* Elevation model choice (localStorage pnt3d_demsrc). With Copernicus selected, data-cop30.js is loaded synchronously
+   right here, before the main script reads D.h. */
+(()=>{let m='dem';try{if(localStorage.getItem('pnt3d_demsrc')==='cop')m='cop'}catch(e){}
+window.DEMSRC={sel:m,want:m,stats:{"n":1442401,"bias":-0.55,"sd":4.92,"rmse":4.95,"maxabs":113.2,"hmax_dem":2696.6,"hmax_cop":2704.3}};
+if(m==='cop')document.write('<script src="data-cop30.js?v=c06dfc95"><\/script>')})();
+</script>
+<script id="cop30-apply">
+(()=>{const S=window.DEMSRC;if(!S)return;
+if(S.sel==='cop'){if(window.COPD&&COPD.h){D.h=COPD.h;COPD.h=null}else{S.sel='dem'}}})();
+</script>
 <script>
 const N=D.n,S=D.size,H=S/2,st=S/(N-1),KLAT=110574,KLON=111320*Math.cos(D.lat0*Math.PI/180);
 const raw=Uint8Array.from(atob(D.h),c=>c.charCodeAt(0)),E=new Uint16Array(raw.buffer),HF=new Float32Array(E.length);for(let k=0;k<E.length;k++)HF[k]=E[k]/D.hs-20;
@@ -9910,7 +9921,7 @@ const pText=()=>{const m=pMr,q=GMAG.S,az=m.az;return['Pawitra A → B · '+new D
 'Δ height '+pSg(m.dh,1)+' m · elevation angle '+pSg(m.ang,2)+'° · grade '+pSg(m.gr,1)+'%',
 'Line of sight (eyes '+pEye+' m, refraction k '+pK+'): '+(m.lg.clear?'clear, min clearance '+(isFinite(m.lg.minClr)?m.lg.minClr.toFixed(1):'—')+' m':'blocked '+m.lg.at.toFixed(0)+' m from A, terrain '+(-m.lg.minClr).toFixed(1)+' m above the line'),
 'Declination '+pSg(q.D,2)+'° ('+(q.D>=0?'E':'W')+'), grid convergence '+pSg(q.gam,2)+'° (UTM '+q.zone+'), WMMHR2025 epoch '+q.yr.toFixed(2)+', model ±'+q.sd.toFixed(2)+'°',
-'Heights: DEMNAS (EGM2008), '+st.toFixed(0)+' m grid'].join('\n')};
+'Heights: '+(window.DEMSRC&&DEMSRC.sel==='cop'?'Copernicus GLO-30 (resampled)':'DEMNAS')+' (EGM2008), '+st.toFixed(0)+' m grid'].join('\n')};
 const pCopy=()=>{if(!pMr){pMsg('Set both A and B first.');return}const tx=pText(),done=ok=>pMsg(ok?'Copied to the clipboard.':'Copy failed.');
 const fb=()=>{let ok=false;try{const ta=document.createElement('textarea');ta.value=tx;ta.readOnly=true;ta.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}done(ok)};
 if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(tx).then(()=>done(true),fb);else fb()};
@@ -10588,12 +10599,35 @@ if(st.f.on||st.l.on)build();
 const loop=()=>{sync();requestAnimationFrame(loop)};requestAnimationFrame(loop);
 }catch(e){console.warn('vec-line',e)}})();
 </script>
+<script id="cop30-ui">
+/* Elevation model selector: DEMNAS (20 m grid) or Copernicus GLO-30 resampled to the same grid. The choice is stored and the page reloads. */
+(()=>{try{
+const S=window.DEMSRC;if(!S)return;const pn=document.getElementById('pn');if(!pn)return;
+const cop=S.sel==='cop',miss=S.want==='cop'&&!cop,s=S.stats,sg=v=>(v>=0?'+':'\u2212')+Math.abs(v).toFixed(2);
+const d=document.createElement('details');d.open=false;
+d.innerHTML='<summary>Elevation model <span style="margin-left:auto;margin-right:8px;color:var(--mut);font-size:10px">'+(cop?'COP30':'DEMNAS')+'</span></summary>'
++'<div class=row><span>Terrain heights</span></div><select id=dms><option value=dem>DEMNAS</option><option value=cop>Copernicus GLO-30</option></select>'
++(miss?'<div class=nt style="color:#ffb74d">Copernicus data (data-cop30.js) could not be loaded, so DEMNAS is shown. Open the app once online with this model selected to store it for offline use.</div>':'')
++'<div class=nt>Copernicus DEM GLO-30 is a 1 arc-second (about 31 m) surface model, heights above EGM2008, bilinearly resampled to the 20 m grid used here (not native 20 m detail; features below about 60 m are not resolved). The surface, contours, slope, aspect, wire, point heights, horizon and the relief readout follow the selected model. Hillshade, LRM, SVF and NDMI layers are not recomputed. Changing the model reloads the page; the Copernicus data (about 3.9 MB) is fetched once and then kept for offline use.</div>'
++'<div class=nt>COP30 \u2212 DEMNAS on '+s.n.toLocaleString('en-US')+' grid nodes: bias '+sg(s.bias)+' m, SD '+s.sd.toFixed(2)+' m, RMSE '+s.rmse.toFixed(2)+' m, max |\u0394| '+s.maxabs.toFixed(1)+' m. Highest node: DEMNAS '+s.hmax_dem.toFixed(1)+' m, COP30 '+s.hmax_cop.toFixed(1)+' m.</div>'
++'<div class=nt>Contains modified Copernicus DEM GLO-30 data \u00a9 DLR e.V. and \u00a9 Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA.</div>';
+pn.appendChild(d);
+const sel=d.querySelector('#dms');sel.value=S.want;
+sel.addEventListener('change',()=>{try{localStorage.setItem('pnt3d_demsrc',sel.value)}catch(e){}location.reload()});
+if(cop){
+ const ab=document.getElementById('abt');
+ if(ab)ab.innerHTML=ab.innerHTML.replace('Terrain: DEMNAS \u00a9 Badan Informasi Geospasial (0.27\u2033, EGM2008), resampled to 15 m.','Terrain: Copernicus DEM GLO-30 (1\u2033, EGM2008) \u00a9 DLR e.V. and \u00a9 Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA, resampled to the 20 m grid. Hillshade, LRM, SVF layers: DEMNAS \u00a9 Badan Informasi Geospasial.');
+ const at=document.querySelector('.at');
+ if(at&&at.innerHTML.indexOf('DEMNAS \u00a9 BIG')>=0)at.innerHTML=at.innerHTML.replace('DEMNAS \u00a9 BIG','Copernicus DEM GLO-30 \u00b7 DEMNAS \u00a9 BIG');
+}
+}catch(e){console.warn('cop30',e)}})();
+</script>
 <script id="order">
 /* Orders the Layers panel and the right-hand buttons by hierarchy: display and imagery, thematic geology/hydrology, reference vectors, view and system.
    Moves existing elements only; nothing is added, removed or changed. */
 (()=>{try{
 const pn=document.getElementById('pn');
-if(pn){const P=['Render mode','Base imagery','Moisture','Land cover','Geology \u00b7 Pandaan','Geology \u00b7 1:100,000','Lithology','Ground movement','Aquifer productivity','Faults','RBI','Points of interest','Linework','View','Base platform','Performance'];
+if(pn){const P=['Render mode','Elevation model','Base imagery','Moisture','Land cover','Geology \u00b7 Pandaan','Geology \u00b7 1:100,000','Lithology','Ground movement','Aquifer productivity','Faults','RBI','Points of interest','Linework','View','Base platform','Performance'];
  const ds=[...pn.children].filter(e=>e.tagName==='DETAILS'),key=e=>{const s=e.querySelector('summary'),t=s?s.textContent.trim():'';const i=P.findIndex(p=>t.startsWith(p)||t.startsWith(p.replace('&','&amp;')));return i<0?P.length:i};
  ds.map((e,i)=>[e,i]).sort((a,b)=>key(a[0])-key(b[0])||a[1]-b[1]).forEach(([e])=>pn.appendChild(e));
  const r=document.getElementById('rst');if(r)pn.appendChild(r)}
