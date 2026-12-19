@@ -1,5 +1,5 @@
 const PREFIX = 'pawitra-';          // hanya cache berawalan ini yang dibaca/dihapus oleh SW ini
-const CACHE = PREFIX + 'v27';
+const CACHE = PREFIX + 'v28';
 // Berkas data memakai ?v= yang sama dengan index.html. Data yang tidak berubah disalin dari cache lama (milik Pawitra saja), bukan diunduh ulang.
 const DATA = ['./data-tex.js?v=31', './data-ix.js?v=31', './data-mikro.js?v=33', './data-dem.js?v=31', './data-rbi.js?v=32', './data-ndmi.js?v=1'];
 const LOCAL = ['./index.html', './manifest.webmanifest', './favicon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
