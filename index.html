@@ -9867,8 +9867,8 @@ else if(!f){if(gp.err===2){s='unavailable';col='#ff6b6b';hint='No position sourc
 else if(gp.lock){s='locked \u00b1'+Math.round(f.acc)+' m';col='#7fb2ff';hint='Position is locked. Tap LOCKED to resume.'}
 else if(age>10){s='old '+Math.round(age)+' s';col='#ffb04a';hint='No update for '+Math.round(age)+' s.'}
 else if(f.acc>100){s='coarse \u00b1'+Math.round(f.acc)+' m';col='#ffb04a';hint='Network fix, not satellite. Set Location to High accuracy.'}
-else if(f.q==='weak'){s='weak \u00b1'+Math.round(f.acc)+' m';col='#ffb04a';hint='Accuracy worse than 30 m: position is not averaged (canopy, terrain mask or poor sky view).'}
-else{s='fix \u00b1'+Math.round(f.acc)+' m'+(f.n>1?' \u00b7 avg '+f.n:'');col=f.acc<=30?'#5dff9a':'#ffd36b'}
+else if(f.q==='hold'){s='holding \u00b1'+Math.round(f.acc)+' m';col='#ffb04a';hint='Poor signal: the last good position is held ('+Math.round((Date.now()-gp.goodT)/1000)+' s old).'}else if(f.q==='weak'){s='weak \u00b1'+Math.round(f.acc)+' m';col='#ffb04a';hint='Accuracy worse than 30 m: position is not averaged (canopy, terrain mask or poor sky view).'}
+else{s='fix \u00b1'+Math.round(f.acc)+' m'+(f.n>1?' \u00b7 avg '+f.n:'')+(gp.still?' \u00b7 still':'');col=f.acc<=30?'#5dff9a':'#ffd36b'}
 if(f&&!gp.in)hint=(hint?hint+' ':'')+'Position is outside the DEM area.';
 $('gpd').style.background=col;$('gpt').textContent='GPS \u00b7 '+s;$('gph').textContent=hint;$('gph').style.display=hint?'block':'none';labs();
 let A='',B='';if(f){const N=undu(f.la,f.lo),ao=f.alt==null?null:f.alt-(gp.ref==='ELL'&&N!=null?N:0),dem=gp.in?gp.h:null;
@@ -9880,25 +9880,37 @@ const obsRef=()=>{if(!gp.obs)return;const n=Date.now();if(gp.lx!=null&&Math.hypo
 /*gps-stab*/
 const GPF={GATE:30,WIN:30000,WINMV:5000,MVSPD:.6,K:3,NRST:3,NMAX:90,DUP:.5,DUPA:.5};/*gps-dedup*/
 gp.win=[];gp.mean=null;gp.nout=0;gp.lock=false;gp.last=null;
+/*gps-hold*/
+Object.assign(GPF,{WINST:300000,NMAXS:300,NRSTS:20,GMIN:8,FLR:3,FLRS:6,HOLD:300000,HOLDMV:20000,STSPD:.4,STN:6,STSPAN:6000,TRIM:2.5});
+gp.still=false;gp.goodT=0;gp.mvn=0;
 const gpIn=c=>{
-const now=Date.now(),a0=c.accuracy,acc=a0>0?a0:Infinity,W=c.speed!=null&&c.speed>GPF.MVSPD?GPF.WINMV:GPF.WIN,w=gp.win;
+const now=Date.now(),a0=c.accuracy,acc=a0>0?a0:Infinity,sp=c.speed,mv=sp!=null&&sp>GPF.MVSPD;
+if(sp!=null&&sp>GPF.STSPD){if(++gp.mvn>=3)gp.still=false}else gp.mvn=0;
+const W=mv?GPF.WINMV:gp.still?GPF.WINST:GPF.WIN,w=gp.win,lim=mv?GPF.HOLDMV:GPF.HOLD;
 while(w.length&&now-w[0].t>W)w.shift();
 if(gp.lock)return;
 if(acc<=GPF.GATE){
 const x=(c.longitude-D.lon0)*KLON,z=(D.lat0-c.latitude)*KLAT;
 const L=gp.last;if(L&&Math.hypot(x-L.x,z-L.z)<GPF.DUP&&Math.abs(acc-L.acc)<GPF.DUPA)return;
-if(w.length>=1&&gp.mean)/*gps-gate1*/{const m=gp.mean;if(Math.hypot(x-m.x,z-m.z)>GPF.K*Math.hypot(acc,m.acc)){if(++gp.nout<GPF.NRST)return;w.length=0}}
-gp.nout=0;gp.last={x,z,acc};w.push({t:now,x,z,acc,alt:c.altitude});if(w.length>GPF.NMAX)w.shift();
-let sw=0,sx=0,sz=0,sa=0,na=0,mn=Infinity;
-for(const s of w){const q=1/Math.pow(Math.max(s.acc,3),2);sw+=q;sx+=q*s.x;sz+=q*s.z;if(s.alt!=null){sa+=s.alt;na++}if(s.acc<mn)mn=s.acc}
-const mx=sx/sw,mz=sz/sw;let v=0;for(const s of w){const q=1/Math.pow(Math.max(s.acc,3),2);v+=q*((s.x-mx)*(s.x-mx)+(s.z-mz)*(s.z-mz))}
-gp.mean={x:mx,z:mz,acc:mn};
-gp.fix={t:now,la:D.lat0-mz/KLAT,lo:D.lon0+mx/KLON,acc:mn,alt:na?sa/na:c.altitude,spd:c.speed,n:w.length,sc:Math.sqrt(v/sw),q:'ok'};
-}else if(!w.length){gp.mean=null;gp.fix={t:now,la:c.latitude,lo:c.longitude,acc:a0>0?a0:0,alt:c.altitude,spd:c.speed,n:1,sc:0,q:'weak'}}
+if(gp.mean&&(w.length>=1||now-gp.goodT<lim))/*gps-gate1*/{const m=gp.mean,g=Math.max(GPF.GMIN,GPF.K*Math.hypot(acc,m.acc));if(Math.hypot(x-m.x,z-m.z)>g){if(++gp.nout<(gp.still?GPF.NRSTS:GPF.NRST))return;w.length=0;gp.still=false}}
+gp.nout=0;gp.last={x,z,acc};gp.goodT=now;w.push({t:now,x,z,acc,alt:c.altitude});
+const nm=gp.still?GPF.NMAXS:GPF.NMAX;while(w.length>nm)w.shift();
+const fl=gp.still?GPF.FLRS:GPF.FLR;
+const st=list=>{let sw=0,sx=0,sz=0;for(const s of list){const q=1/Math.pow(Math.max(s.acc,fl),2);sw+=q;sx+=q*s.x;sz+=q*s.z}const mx=sx/sw,mz=sz/sw;let v=0;for(const s of list){const q=1/Math.pow(Math.max(s.acc,fl),2);v+=q*((s.x-mx)*(s.x-mx)+(s.z-mz)*(s.z-mz))}return{mx,mz,sc:Math.sqrt(v/sw)}};
+let u=w,r=st(u);
+if(gp.still&&w.length>=10){const lm=Math.max(GPF.TRIM*r.sc,5),k=w.filter(s=>Math.hypot(s.x-r.mx,s.z-r.mz)<=lm);if(k.length>=5&&k.length<w.length){u=k;r=st(u)}}
+let sa=0,na=0,mn=Infinity;for(const s of u){if(s.alt!=null){sa+=s.alt;na++}if(s.acc<mn)mn=s.acc}
+if(!gp.still&&(sp==null||sp<GPF.STSPD)&&w.length>=GPF.STN&&now-w[0].t>=GPF.STSPAN){const as=w.map(s=>s.acc).sort((p,q)=>p-q),md=as[as.length>>1];if(r.sc<=Math.max(4,.7*md))gp.still=true}
+gp.mean={x:r.mx,z:r.mz,acc:mn};
+gp.fix={t:now,la:D.lat0-r.mz/KLAT,lo:D.lon0+r.mx/KLON,acc:mn,alt:na?sa/na:c.altitude,spd:c.speed,n:u.length,sc:r.sc,q:'ok'};
+}else{
+if(gp.mean&&gp.goodT&&now-gp.goodT<lim){if(gp.fix)gp.fix.q='hold'}
+else if(!w.length){gp.mean=null;gp.fix={t:now,la:c.latitude,lo:c.longitude,acc:a0>0?a0:0,alt:c.altitude,spd:c.speed,n:1,sc:0,q:'weak'}}
+}
 };
 let tm2=null;
-const stop=()=>{if(gp.w!=null)navigator.geolocation.clearWatch(gp.w);gp.w=null;gp.on=false;gp.fix=null;gp.win=[];gp.mean=null;gp.nout=0;gp.last=null;gp.lock=false;clearInterval(tm2);tm2=null;bar.style.display='none';GL.visible=false;mk.visible=false;const b=$('gp');if(b)b.classList.remove('on');if(window.__sunU)window.__sunU()};
-const start=()=>{gp.on=true;gp.fix=null;gp.win=[];gp.mean=null;gp.nout=0;gp.last=null;gp.lock=false;gp.err=null;gp.t0=Date.now();gp.lx=null;bar.style.display='flex';const b=$('gp');if(b)b.classList.add('on');
+const stop=()=>{if(gp.w!=null)navigator.geolocation.clearWatch(gp.w);gp.w=null;gp.on=false;gp.fix=null;gp.win=[];gp.mean=null;gp.nout=0;gp.last=null;gp.lock=false;gp.still=false;gp.goodT=0;gp.mvn=0;clearInterval(tm2);tm2=null;bar.style.display='none';GL.visible=false;mk.visible=false;const b=$('gp');if(b)b.classList.remove('on');if(window.__sunU)window.__sunU()};
+const start=()=>{gp.on=true;gp.fix=null;gp.win=[];gp.mean=null;gp.nout=0;gp.last=null;gp.lock=false;gp.still=false;gp.goodT=0;gp.mvn=0;gp.err=null;gp.t0=Date.now();gp.lx=null;bar.style.display='flex';const b=$('gp');if(b)b.classList.add('on');
 if(!('geolocation' in navigator))gp.err='api';else if(!window.isSecureContext)gp.err='https';
 else gp.w=navigator.geolocation.watchPosition(p=>{const c=p.coords;gp.err=null;gp.rt=Date.now();gpIn(c);gpDraw();gpUI();obsRef()},e=>{if(e.code===1)gp.err=1;else if(e.code===2)gp.err=2;gpUI()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
 tm2=setInterval(()=>{const k=pT?pT[0].toFixed(0)+','+pT[1].toFixed(0):'';if(k!==gp.tk){gp.tk=k;gpDraw()}gpUI()},1000);gpUI()};
@@ -9907,7 +9919,7 @@ $('gpx').addEventListener('click',stop);
 $('gpc').addEventListener('click',()=>{if(gp.fix&&gp.in){const d=new THREE.Vector3(gp.x,gp.h*ex,gp.z).sub(ct.target);ct.target.add(d);cam.position.add(d);ct.update()}});
 $('gpo').addEventListener('click',()=>{gp.obs=!gp.obs;keep();labs();gp.lx=null;if(window.__sunU)window.__sunU()});
 $('gpr').addEventListener('click',()=>{gp.ref=gp.ref==='ELL'?'MSL':'ELL';keep();gpUI()});
-$('gpl').addEventListener('click',()=>{if(!gp.lock&&!gp.fix)return;gp.lock=!gp.lock;if(!gp.lock){gp.win=[];gp.mean=null;gp.nout=0;gp.last=null}labs();gpUI();gp.lx=null;if(window.__sunU)window.__sunU()});
+$('gpl').addEventListener('click',()=>{if(!gp.lock&&!gp.fix)return;gp.lock=!gp.lock;if(!gp.lock){gp.win=[];gp.mean=null;gp.nout=0;gp.last=null;gp.still=false;gp.goodT=0}labs();gpUI();gp.lx=null;if(window.__sunU)window.__sunU()});
 labs();
 }catch(e){console.warn('GPS module',e)}
 if(window.__sunM)window.__sunM();
