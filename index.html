@@ -9323,7 +9323,7 @@ if(m==='cop')document.write('<script src="data-cop30.js?v=c06dfc95"><\/script>')
 </script>
 <script id="cop30-apply">
 (()=>{const S=window.DEMSRC;if(!S)return;
-if(S.sel==='cop'){if(window.COPD&&COPD.h){D.h=COPD.h;COPD.h=null}else{S.sel='dem'}}})();
+if(S.sel==='cop'){if(typeof COPD!=='undefined'&&COPD.h){D.h=COPD.h;COPD.h=null}else{S.sel='dem'}}})();
 </script>
 <script>
 const N=D.n,S=D.size,H=S/2,st=S/(N-1),KLAT=110574,KLON=111320*Math.cos(D.lat0*Math.PI/180);
