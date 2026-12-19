@@ -9885,7 +9885,7 @@ if(gp.lock)return;
 if(acc<=GPF.GATE){
 const x=(c.longitude-D.lon0)*KLON,z=(D.lat0-c.latitude)*KLAT;
 const L=gp.last;if(L&&Math.hypot(x-L.x,z-L.z)<GPF.DUP&&Math.abs(acc-L.acc)<GPF.DUPA)return;
-if(w.length>=3&&gp.mean){const m=gp.mean;if(Math.hypot(x-m.x,z-m.z)>GPF.K*Math.hypot(acc,m.acc)){if(++gp.nout<GPF.NRST)return;w.length=0}}
+if(w.length>=1&&gp.mean)/*gps-gate1*/{const m=gp.mean;if(Math.hypot(x-m.x,z-m.z)>GPF.K*Math.hypot(acc,m.acc)){if(++gp.nout<GPF.NRST)return;w.length=0}}
 gp.nout=0;gp.last={x,z,acc};w.push({t:now,x,z,acc,alt:c.altitude});if(w.length>GPF.NMAX)w.shift();
 let sw=0,sx=0,sz=0,sa=0,na=0,mn=Infinity;
 for(const s of w){const q=1/Math.pow(Math.max(s.acc,3),2);sw+=q;sx+=q*s.x;sz+=q*s.z;if(s.alt!=null){sa+=s.alt;na++}if(s.acc<mn)mn=s.acc}
